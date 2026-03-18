@@ -1,0 +1,248 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-primary:    #1a1c1e;
+  --bg-secondary:  #22262b;
+  --bg-tertiary:   #13151a;
+  --text-primary:  #e8eaed;
+  --text-secondary:#9aa0a6;
+  --text-tertiary: #5f6368;
+  --border:        rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --green:         #34a85a;
+  --green-bg:      #0d2b1a;
+  --green-text:    #5ecb82;
+  --red:           #e05252;
+  --red-bg:        #2b1212;
+  --red-text:      #f28b82;
+  --amber:         #e8a838;
+  --amber-bg:      #2b1f08;
+  --amber-text:    #fdd663;
+  --blue:          #4a9fd4;
+  --blue-bg:       #0d2136;
+  --blue-text:     #7ab8e8;
+  --logo-bg:       #1b6ca8;
+  --radius-sm:     6px;
+  --radius-md:     8px;
+  --radius-lg:     12px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ── Selects / inputs ───────────────────────────────────────────────────────── */
+.sus-select {
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--border-strong);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  outline: none;
+  cursor: pointer;
+}
+
+.sus-select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(41, 128, 185, 0.12);
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────────────── */
+.sus-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 20px;
+  display: inline-block;
+}
+
+.sus-badge-green { background: var(--green-bg); color: var(--green-text); }
+.sus-badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+.sus-badge-red   { background: var(--red-bg);   color: var(--red-text);   }
+.sus-badge-blue  { background: var(--blue-bg);  color: var(--blue-text);  }
+
+/* ── Cards ───────────────────────────────────────────────────────────────────── */
+.sus-card {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+
+.sus-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+
+/* ── Layout grids ────────────────────────────────────────────────────────────── */
+.sus-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sus-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sus-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ── Metric cards ────────────────────────────────────────────────────────────── */
+.sus-metric-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+.sus-metric-value { font-size: 26px; font-weight: 600; color: var(--text-primary); line-height: 1.1; }
+.sus-metric-sub   { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+.sus-metric-up    { color: var(--red-text); }
+.sus-metric-down  { color: var(--green-text); }
+
+/* ── Unidades list ───────────────────────────────────────────────────────────── */
+.sus-unidade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.sus-unidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.sus-unidade:hover { background: var(--bg-secondary); }
+
+.sus-unidade-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.sus-unidade-info { flex: 1; min-width: 0; }
+
+.sus-unidade-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sus-unidade-type { font-size: 11px; color: var(--text-secondary); }
+
+.sus-unidade-right { text-align: right; flex-shrink: 0; }
+
+.sus-leito-bar {
+  width: 60px;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.sus-leito-fill { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+
+/* ── Remédios table ──────────────────────────────────────────────────────────── */
+.sus-remedios-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.sus-remedios-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 4px 6px;
+  border-bottom: 0.5px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sus-remedios-table td {
+  padding: 7px 6px;
+  border-bottom: 0.5px solid var(--border);
+  color: var(--text-primary);
+}
+
+.sus-remedios-table tr:last-child td { border-bottom: none; }
+
+.sus-estoque-bar { display: flex; align-items: center; gap: 6px; }
+.sus-mini-bar { flex: 1; height: 4px; background: var(--bg-tertiary); border-radius: 2px; overflow: hidden; min-width: 60px; }
+.sus-mini-fill { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+
+/* ── Alertas ─────────────────────────────────────────────────────────────────── */
+.sus-alertas { display: flex; flex-direction: column; gap: 8px; }
+
+.sus-alerta {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border-left: 3px solid;
+}
+
+.sus-alerta-critico { border-color: var(--red);   background: var(--red-bg); }
+.sus-alerta-aviso   { border-color: var(--amber); background: var(--amber-bg); }
+.sus-alerta-info    { border-color: var(--blue);  background: var(--blue-bg); }
+
+.sus-alerta-msg { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.sus-alerta-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ── Empty state ─────────────────────────────────────────────────────────────── */
+.sus-empty {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .sus-metrics    { grid-template-columns: repeat(2, 1fr); }
+  .sus-main-grid  { grid-template-columns: 1fr; }
+  .sus-bottom-grid{ grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .sus-metrics { grid-template-columns: 1fr; }
+}

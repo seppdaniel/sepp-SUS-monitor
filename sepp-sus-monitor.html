@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUS Monitor — Curitiba/PR</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #1a1c1e;
+      --bg-secondary: #22262b;
+      --bg-tertiary: #13151a;
+      --text-primary: #e8eaed;
+      --text-secondary: #9aa0a6;
+      --text-tertiary: #5f6368;
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.14);
+      --green: #34a85a;
+      --green-bg: #0d2b1a;
+      --green-text: #5ecb82;
+      --red: #e05252;
+      --red-bg: #2b1212;
+      --red-text: #f28b82;
+      --amber: #e8a838;
+      --amber-bg: #2b1f08;
+      --amber-text: #fdd663;
+      --blue: #4a9fd4;
+      --blue-bg: #0d2136;
+      --blue-text: #7ab8e8;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--bg-primary);
+      border-bottom: 0.5px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 30px; height: 30px;
+      background: #1B6CA8;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo svg { width: 16px; height: 16px; }
+    .title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .subtitle-header { font-size: 11px; color: var(--text-secondary); }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .last-update { font-size: 11px; color: var(--text-tertiary); }
+
+    /* ── BADGES ── */
+    .badge {
+      font-size: 11px; font-weight: 500;
+      padding: 3px 8px; border-radius: 20px;
+      display: inline-block;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-red   { background: var(--red-bg);   color: var(--red-text); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-blue  { background: var(--blue-bg);  color: var(--blue-text); }
+
+    /* ── LAYOUT ── */
+    .dash { padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .search-bar input, .search-bar select {
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-strong);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+    }
+    .search-bar input { flex: 1; }
+    .search-bar input:focus, .search-bar select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(41,128,185,0.12);
+    }
+
+    /* ── METRICS ── */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+    .metric-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+    .metric-value { font-size: 26px; font-weight: 600; color: var(--text-primary); line-height: 1.1; }
+    .metric-sub   { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+    .metric-up   { color: var(--red-text); }
+    .metric-down { color: var(--green-text); }
+
+    /* ── MAIN GRID ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+    .card-title {
+      font-size: 12px; font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    /* ── MAP ── */
+    .map-placeholder {
+      background: #1e2a1e;
+      border-radius: var(--radius-md);
+      height: 224px;
+      overflow: hidden;
+      position: relative;
+    }
+    .map-placeholder svg { width: 100%; height: 100%; }
+    .legend {
+      display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── UNIDADES LIST ── */
+    .unidade-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 280px; overflow-y: auto;
+    }
+    .unidade {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .unidade:hover { background: var(--bg-secondary); }
+    .unidade-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .unidade-info { flex: 1; min-width: 0; }
+    .unidade-name {
+      font-size: 12px; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .unidade-type { font-size: 11px; color: var(--text-secondary); }
+    .unidade-right { text-align: right; flex-shrink: 0; }
+    .leito-bar {
+      width: 60px; height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 2px; margin-top: 4px; overflow: hidden;
+    }
+    .leito-fill { height: 100%; border-radius: 2px; }
+
+    /* ── BOTTOM GRID ── */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ── REMEDIOS TABLE ── */
+    .remedios-table {
+      width: 100%; border-collapse: collapse; font-size: 12px;
+    }
+    .remedios-table th {
+      text-align: left; font-weight: 500; font-size: 11px;
+      color: var(--text-secondary); padding: 4px 6px;
+      border-bottom: 0.5px solid var(--border);
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .remedios-table td {
+      padding: 7px 6px;
+      border-bottom: 0.5px solid var(--border);
+      color: var(--text-primary);
+    }
+    .remedios-table tr:last-child td { border-bottom: none; }
+    .estoque-bar { display: flex; align-items: center; gap: 6px; }
+    .mini-bar {
+      flex: 1; height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 2px; overflow: hidden;
+    }
+    .mini-fill { height: 100%; border-radius: 2px; }
+
+    /* ── ALERTAS ── */
+    .alertas { display: flex; flex-direction: column; gap: 8px; }
+    .alerta {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border-left: 3px solid;
+    }
+    .alerta-danger { border-color: var(--red);   background: var(--red-bg); }
+    .alerta-warning{ border-color: var(--amber); background: var(--amber-bg); }
+    .alerta-info   { border-color: var(--blue);  background: var(--blue-bg); }
+    .alerta-msg  { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+    .alerta-sub  { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .metrics { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SEÇÃO 1 — CABEÇALHO
+     ══════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="1" width="4" height="14" rx="1" fill="white"/>
+        <rect x="1" y="6" width="14" height="4" rx="1" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <div class="title">SUS Monitor — Curitiba/PR</div>
+      <div class="subtitle-header">Disponibilidade de leitos e medicamentos em tempo real</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge badge-green">DATASUS ativo</span>
+    <span class="badge badge-green">CNES ativo</span>
+    <span class="badge badge-amber">REME parcial</span>
+    <span class="last-update">Atualizado: 16/03/2026 14:32</span>
+  </div>
+</header>
+
+<div class="dash">
+
+  <!-- ══════════════════════════════════════════
+       SEÇÃO 2 — BARRA DE BUSCA E FILTROS
+       ══════════════════════════════════════════ -->
+  <div class="search-bar">
+    <input type="text" placeholder="Buscar por medicamento, especialidade ou bairro..." />
+    <select>
+      <option>Todos os tipos</option>
+      <option>UPA</option>
+      <option>Hospital</option>
+      <option>UBS</option>
+    </select>
+    <select>
+      <option>Todas as regiões</option>
+      <option>Norte</option>
+      <option>Sul</option>
+      <option>Leste</option>
+      <option>Oeste</option>
+    </select>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SEÇÃO 3 — MÉTRICAS GLOBAIS (KPIs)
+       ══════════════════════════════════════════ -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Leitos clínicos disponíveis</div>
+      <div class="metric-value">348</div>
+      <div class="metric-sub"><span class="metric-down">▼ 5% vs ontem</span> — 31 unidades</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Leitos UTI disponíveis</div>
+      <div class="metric-value">42</div>
+      <div class="metric-sub"><span class="metric-up">▲ 12% — atenção</span> — 8 UTIs</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">UPAs com espera &lt; 1h</div>
+      <div class="metric-value">6 / 9</div>
+      <div class="metric-sub">3 unidades com fila acima de 2h</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Remédios em falta</div>
+      <div class="metric-value">14</div>
+      <div class="metric-sub"><span class="metric-up">▲ 3 novos hoje</span> — 47 monitorados</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SEÇÃO 4 — MAPA + LISTA DE UNIDADES
+       ══════════════════════════════════════════ -->
+  <div class="main-grid">
+
+    <!-- MAPA -->
+    <div class="card">
+      <div class="card-title">Mapa de disponibilidade por unidade</div>
+      <div class="map-placeholder">
+        <svg viewBox="0 0 560 224" xmlns="http://www.w3.org/2000/svg">
+          <!-- Fundo de mapa simplificado -->
+          <rect width="560" height="224" fill="#1e2a1e"/>
+          <!-- Polígono simulando região urbana -->
+          <path d="M20 70 Q80 30 170 55 Q230 20 300 50 Q370 18 430 48 Q490 30 540 65
+                   L540 165 Q480 188 410 170 Q340 190 270 165 Q200 185 130 170 Q70 185 20 160 Z"
+                fill="#243024" opacity="0.9"/>
+          <!-- Ruas simuladas -->
+          <path d="M80 110 Q160 95 240 105 Q310 95 400 110 Q460 100 530 110"
+                stroke="#2e3e2e" stroke-width="3" fill="none"/>
+          <path d="M200 50 L200 180" stroke="#2e3e2e" stroke-width="2" fill="none"/>
+          <path d="M350 40 L350 185"  stroke="#2e3e2e" stroke-width="2" fill="none"/>
+          <path d="M80 145 Q200 135 280 145 Q380 130 480 145"
+                stroke="#2e3e2e" stroke-width="2" fill="none"/>
+
+          <!-- HC-UFPR (verde) -->
+          <circle cx="175" cy="100" r="9" fill="#34a85a" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="175" y="119" text-anchor="middle" font-size="9" fill="#5ecb82" font-family="sans-serif">HC-UFPR</text>
+
+          <!-- UPA Boa Vista (vermelho) -->
+          <circle cx="265" cy="78" r="9" fill="#e05252" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="265" y="67" text-anchor="middle" font-size="9" fill="#f28b82" font-family="sans-serif">UPA Boa Vista</text>
+
+          <!-- Hosp. Evangélico (âmbar) -->
+          <circle cx="350" cy="108" r="9" fill="#e8a838" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="350" y="127" text-anchor="middle" font-size="9" fill="#fdd663" font-family="sans-serif">H. Evangélico</text>
+
+          <!-- Hosp. do Trabalhador (verde) -->
+          <circle cx="430" cy="90" r="9" fill="#34a85a" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="430" y="109" text-anchor="middle" font-size="9" fill="#5ecb82" font-family="sans-serif">H. Trabalhador</text>
+
+          <!-- UBS Cajuru (verde) -->
+          <circle cx="130" cy="148" r="9" fill="#34a85a" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="130" y="167" text-anchor="middle" font-size="9" fill="#5ecb82" font-family="sans-serif">UBS Cajuru</text>
+
+          <!-- UPA Fazendinha (vermelho) -->
+          <circle cx="220" cy="155" r="9" fill="#e05252" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="220" y="174" text-anchor="middle" font-size="9" fill="#f28b82" font-family="sans-serif">UPA Fazendinha</text>
+
+          <!-- UPA Boqueirão (âmbar) -->
+          <circle cx="310" cy="152" r="9" fill="#e8a838" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="310" y="171" text-anchor="middle" font-size="9" fill="#fdd663" font-family="sans-serif">UPA Boqueirão</text>
+
+          <!-- UBS Portão (verde) -->
+          <circle cx="390" cy="150" r="9" fill="#34a85a" stroke="#1a1c1e" stroke-width="2"/>
+          <text x="390" y="169" text-anchor="middle" font-size="9" fill="#5ecb82" font-family="sans-serif">UBS Portão</text>
+        </svg>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#27AE60"></div>Disponível (&gt;30%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div>Atenção (10–30%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E74C3C"></div>Crítico (&lt;10%)</div>
+      </div>
+    </div>
+
+    <!-- LISTA DE UNIDADES -->
+    <div class="card">
+      <div class="card-title">Unidades próximas — ocupação atual</div>
+      <div class="unidade-list">
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--red-bg)">🏥</div>
+          <div class="unidade-info">
+            <div class="unidade-name">UPA Boa Vista</div>
+            <div class="unidade-type">UPA · 2,1 km · Clínico Geral</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-red">Crítico</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:8%;background:#E74C3C"></div></div>
+          </div>
+        </div>
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--green-bg)">🏥</div>
+          <div class="unidade-info">
+            <div class="unidade-name">HC-UFPR</div>
+            <div class="unidade-type">Hospital · 3,4 km · Multi</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-green">Disponível</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:61%;background:#27AE60"></div></div>
+          </div>
+        </div>
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--amber-bg)">🏨</div>
+          <div class="unidade-info">
+            <div class="unidade-name">Hosp. Evangélico</div>
+            <div class="unidade-type">Hospital · 4,1 km · Multi</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-amber">Atenção</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:22%;background:#F39C12"></div></div>
+          </div>
+        </div>
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--red-bg)">🏥</div>
+          <div class="unidade-info">
+            <div class="unidade-name">UPA Fazendinha</div>
+            <div class="unidade-type">UPA · 5,0 km · Clínico Geral</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-red">Crítico</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:5%;background:#E74C3C"></div></div>
+          </div>
+        </div>
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--green-bg)">🏦</div>
+          <div class="unidade-info">
+            <div class="unidade-name">Hospital do Trabalhador</div>
+            <div class="unidade-type">Hospital · 6,2 km · Traumato</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-green">Disponível</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:44%;background:#27AE60"></div></div>
+          </div>
+        </div>
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--green-bg)">🏥</div>
+          <div class="unidade-info">
+            <div class="unidade-name">UBS Cajuru</div>
+            <div class="unidade-type">UBS · 7,8 km · Atenção Básica</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-green">Disponível</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:78%;background:#27AE60"></div></div>
+          </div>
+        </div>
+
+        <div class="unidade">
+          <div class="unidade-icon" style="background:var(--amber-bg)">🏥</div>
+          <div class="unidade-info">
+            <div class="unidade-name">UPA Boqueirão</div>
+            <div class="unidade-type">UPA · 8,3 km · Clínico Geral</div>
+          </div>
+          <div class="unidade-right">
+            <span class="badge badge-amber">Atenção</span>
+            <div class="leito-bar"><div class="leito-fill" style="width:18%;background:#F39C12"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SEÇÃO 5 — MEDICAMENTOS + ALERTAS
+       ══════════════════════════════════════════ -->
+  <div class="bottom-grid">
+
+    <!-- MEDICAMENTOS -->
+    <div class="card">
+      <div class="card-title">Remédios — estoque Farmácia Popular (região)</div>
+      <table class="remedios-table">
+        <thead>
+          <tr>
+            <th>Medicamento</th>
+            <th>Indicação</th>
+            <th>Estoque</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Metformina 500mg</td>
+            <td>Diabetes</td>
+            <td>
+              <div class="estoque-bar">
+                <div class="mini-bar"><div class="mini-fill" style="width:82%;background:#27AE60"></div></div>
+                <span>82%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-green">Ok</span></td>
+          </tr>
+          <tr>
+            <td>Losartana 50mg</td>
+            <td>Hipertensão</td>
+            <td>
+              <div class="estoque-bar">
+                <div class="mini-bar"><div class="mini-fill" style="width:21%;background:#F39C12"></div></div>
+                <span>21%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-amber">Baixo</span></td>
+          </tr>
+          <tr>
+            <td>Insulina NPH</td>
+            <td>Diabetes</td>
+            <td>
+              <div class="estoque-bar">
+                <div class="mini-bar"><div class="mini-fill" style="width:4%;background:#E74C3C"></div></div>
+                <span>4%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-red">Falta</span></td>
+          </tr>
+          <tr>
+            <td>Atorvastatina 20mg</td>
+            <td>Colesterol</td>
+            <td>
+              <div class="estoque-bar">
+                <div class="mini-bar"><div class="mini-fill" style="width:67%;background:#27AE60"></div></div>
+                <span>67%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-green">Ok</span></td>
+          </tr>
+          <tr>
+            <td>Salbutamol spray</td>
+            <td>Asma</td>
+            <td>
+              <div class="estoque-bar">
+                <div class="mini-bar"><div class="mini-fill" style="width:0%;background:#E74C3C"></div></div>
+                <span>0%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-red">Falta</span></td>
+          </tr>
+          <tr>
+            <td>Omeprazol 20mg</td>
+            <td>Gástrico</td>
+            <td>
+              <div class="estoque-bar">
+                <div class="mini-bar"><div class="mini-fill" style="width:55%;background:#27AE60"></div></div>
+                <span>55%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-green">Ok</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="card">
+      <div class="card-title">Alertas e notificações do sistema</div>
+      <div class="alertas">
+        <div class="alerta alerta-danger">
+          <div class="alerta-msg">Insulina NPH em falta — 3 unidades</div>
+          <div class="alerta-sub">Farmácia Pop. Boa Vista, Cajuru e Centro · reposição prevista: 18/03</div>
+        </div>
+        <div class="alerta alerta-danger">
+          <div class="alerta-msg">UPA Boa Vista em nível crítico de leitos</div>
+          <div class="alerta-sub">Apenas 3 leitos disponíveis · recomenda-se HC-UFPR (3,4 km)</div>
+        </div>
+        <div class="alerta alerta-warning">
+          <div class="alerta-msg">Losartana com estoque baixo — 4 farmácias</div>
+          <div class="alerta-sub">Previsão de falta em até 5 dias caso reposição não ocorra</div>
+        </div>
+        <div class="alerta alerta-info">
+          <div class="alerta-msg">HC-UFPR abriu 18 novos leitos UTI</div>
+          <div class="alerta-sub">Ampliação temporária · disponível a partir de 17/03/2026</div>
+        </div>
+        <div class="alerta alerta-warning">
+          <div class="alerta-msg">Salbutamol spray zerado em toda a região</div>
+          <div class="alerta-sub">Verificar UBS Portão e Farmácia Dose Certa como alternativa</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
