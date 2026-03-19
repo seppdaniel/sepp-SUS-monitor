@@ -4,7 +4,7 @@ Dashboard em tempo real para monitoramento de leitos e medicamentos no sistema d
 
 ## 🚀 Demonstração
 
-[🌐 Acessar dashboard](https://sepp-sus-monitor-xxxx.vercel.app)
+[🌐 Acessar dashboard](https://sepp-sus-monitor.vercel.app/)
 
 ## ✨ Funcionalidades
 
